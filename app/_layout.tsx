@@ -48,11 +48,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#000", // Fundo preto para a splash screen
+    backgroundColor: "#EC1D24", // Fundo preto para a splash screen
   },
   logo: {
-    width: 200,
-    height: 100, // Ajuste o tamanho da logo conforme necessário
+    width: 500,
+    height: 400, // Ajuste o tamanho da logo conforme necessário
     resizeMode: "contain",
   },
 });

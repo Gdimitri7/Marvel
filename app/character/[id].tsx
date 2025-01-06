@@ -20,7 +20,7 @@ interface Comic {
   };
 }
 
-interface HeroDetails {
+interface CharacterDetails {
   id: number;
   name: string;
   description: string;
@@ -33,16 +33,16 @@ interface HeroDetails {
   };
 }
 
-const HeroDetailsScreen = () => {
+const CharacterDetailsScreen = () => {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const navigation = useNavigation();
-  const [hero, setHero] = useState<HeroDetails | null>(null);
+  const [character, setCharacter] = useState<CharacterDetails | null>(null);
   const [comics, setComics] = useState<Comic[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchHeroDetails = async () => {
+    const fetchCharacterDetails = async () => {
       try {
         const publicKey = await getKey("public_key");
         const privateKey = await getKey("private_key");
@@ -58,14 +58,14 @@ const HeroDetailsScreen = () => {
         const data = await response.json();
 
         if (data?.data?.results?.[0]) {
-          const heroDetails = data.data.results[0];
-          setHero(heroDetails);
+          const characterDetails = data.data.results[0];
+          setCharacter(characterDetails);
 
           // Atualizar o título da página
-          navigation.setOptions({ title: heroDetails.name });
+          navigation.setOptions({ title: characterDetails.name });
 
           // Buscar detalhes das revistas
-          const comicsPromises = heroDetails.comics.items.map(
+          const comicsPromises = characterDetails.comics.items.map(
             async (item: { resourceURI: any }) => {
               const comicResponse = await fetch(
                 `${item.resourceURI}?ts=${ts}&apikey=${publicKey}&hash=${hash}`
@@ -79,14 +79,14 @@ const HeroDetailsScreen = () => {
           setComics(comicsDetails.filter((comic) => comic?.thumbnail?.path)); // Filtrar comics com thumbnail
         }
       } catch (error) {
-        console.error("Erro ao buscar detalhes do herói:", error);
+        console.error("Error fetching character details:", error);
       } finally {
         setLoading(false);
       }
     };
 
     if (id) {
-      fetchHeroDetails();
+      fetchCharacterDetails();
     }
   }, [id]);
 
@@ -94,15 +94,15 @@ const HeroDetailsScreen = () => {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="#d32f2f" />
-        <Text>Loading hero information...</Text>
+        <Text>Loading character information...</Text>
       </View>
     );
   }
 
-  if (!hero) {
+  if (!character) {
     return (
       <View style={styles.container}>
-        <Text>Unable to load hero information.</Text>
+        <Text>Unable to load character information.</Text>
       </View>
     );
   }
@@ -110,12 +110,15 @@ const HeroDetailsScreen = () => {
   return (
     <View style={styles.container}>
       <Image
-        source={{ uri: `${hero.thumbnail.path}.${hero.thumbnail.extension}` }}
-        style={styles.heroImage}
+        source={{
+          uri: `${character.thumbnail.path}.${character.thumbnail.extension}`,
+        }}
+        style={styles.characterImage}
       />
-      <Text style={styles.heroName}>{hero.name}</Text>
-      <Text style={styles.heroDescription}>
-        {hero.description || "Nenhuma descrição disponível para este herói."}
+      <Text style={styles.characterName}>{character.name}</Text>
+      <Text style={styles.characterDescription}>
+        {character.description ||
+          "No description available for this character."}
       </Text>
 
       <Text style={styles.comicsTitle}>Comics:</Text>
@@ -150,19 +153,19 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: "#f4f4f4",
   },
-  heroImage: {
+  characterImage: {
     width: 200,
     height: 200,
     borderRadius: 100,
     marginBottom: 20,
   },
-  heroName: {
+  characterName: {
     fontSize: 28,
     fontWeight: "bold",
     color: "#333",
     textAlign: "center",
   },
-  heroDescription: {
+  characterDescription: {
     fontSize: 16,
     color: "#555",
     marginTop: 10,
@@ -200,4 +203,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HeroDetailsScreen;
+export default CharacterDetailsScreen;

@@ -13,7 +13,7 @@ import { getKey } from "../utils/secureStore";
 import md5 from "md5";
 import { useRouter } from "expo-router";
 
-interface Hero {
+interface Character {
   id: number;
   name: string;
   thumbnail: {
@@ -22,8 +22,8 @@ interface Hero {
   };
 }
 
-const HeroesScreen = () => {
-  const [heroes, setHeroes] = useState<Hero[]>([]);
+const CharactersScreen = () => {
+  const [characters, setCharacters] = useState<Character[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -31,7 +31,7 @@ const HeroesScreen = () => {
   const [search, setSearch] = useState("");
   const router = useRouter();
 
-  const fetchHeroes = async (loadMore = false, searchQuery = "") => {
+  const fetchCharacters = async (loadMore = false, searchQuery = "") => {
     try {
       if (loadMore) {
         setLoadingMore(true);
@@ -57,8 +57,10 @@ const HeroesScreen = () => {
       const data = await response.json();
 
       if (data?.data?.results) {
-        setHeroes((prevHeroes) =>
-          loadMore ? [...prevHeroes, ...data.data.results] : data.data.results
+        setCharacters((prevCharacters) =>
+          loadMore
+            ? [...prevCharacters, ...data.data.results]
+            : data.data.results
         );
         setHasMore(data.data.results.length > 0);
         setOffset((prevOffset) => prevOffset + 20);
@@ -66,7 +68,7 @@ const HeroesScreen = () => {
         setHasMore(false);
       }
     } catch (error) {
-      console.error("Error searching for heroes:", error);
+      console.error("Error searching for characters:", error);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -74,12 +76,12 @@ const HeroesScreen = () => {
   };
 
   useEffect(() => {
-    fetchHeroes();
+    fetchCharacters();
   }, []);
 
   const handleSearch = (text: string) => {
     setSearch(text);
-    fetchHeroes(false, text); // Nova busca com o texto digitado
+    fetchCharacters(false, text); // Nova busca com o texto digitado
   };
 
   const renderFooter = () => {
@@ -87,11 +89,11 @@ const HeroesScreen = () => {
     return <ActivityIndicator size="small" color="#d32f2f" />;
   };
 
-  if (loading && heroes.length === 0) {
+  if (loading && characters.length === 0) {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="#d32f2f" />
-        <Text>Loading heroes...</Text>
+        <Text>Loading characters...</Text>
       </View>
     );
   }
@@ -100,31 +102,31 @@ const HeroesScreen = () => {
     <View style={styles.container}>
       <TextInput
         style={styles.searchInput}
-        placeholder="Search hero..."
+        placeholder="Search character..."
         value={search}
         onChangeText={(text) => handleSearch(text)}
       />
       <FlatList
-        data={heroes}
+        data={characters}
         keyExtractor={(item) => item.id.toString()}
         numColumns={2} // Define duas colunas
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.heroCard}
-            onPress={() => router.push(`./hero/${item.id}`)} // Navega para a tela de detalhes
+            style={styles.characterCard}
+            onPress={() => router.push(`./character/${item.id}`)} // Navega para a tela de detalhes
           >
             <Image
               source={{
                 uri: `${item.thumbnail.path}.${item.thumbnail.extension}`,
               }}
-              style={styles.heroImage}
+              style={styles.characterImage}
             />
-            <Text style={styles.heroName}>{item.name}</Text>
+            <Text style={styles.characterName}>{item.name}</Text>
           </TouchableOpacity>
         )}
         onEndReached={() => {
           if (hasMore && !loadingMore) {
-            fetchHeroes(true, search);
+            fetchCharacters(true, search);
           }
         }}
         onEndReachedThreshold={0.5}
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  heroCard: {
+  characterCard: {
     flex: 1,
     margin: 10,
     alignItems: "center",
@@ -165,13 +167,13 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  heroImage: {
+  characterImage: {
     width: 100,
     height: 100,
     borderRadius: 10, // Reduz o borderRadius para bordas suaves
     marginBottom: 10,
   },
-  heroName: {
+  characterName: {
     fontSize: 16,
     fontWeight: "bold",
     color: "#333",
@@ -179,4 +181,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HeroesScreen;
+export default CharactersScreen;

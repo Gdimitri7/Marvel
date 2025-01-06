@@ -5,8 +5,8 @@ const HomeScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Welcome to the Marvel App</Text>
-      <Link href="/heroes" style={styles.button}>
-        <Text style={styles.buttonText}>Heroes</Text>
+      <Link href="/characters" style={styles.button}>
+        <Text style={styles.buttonText}>Characters</Text>
       </Link>
       <Link href="/comics" style={styles.button}>
         <Text style={styles.buttonText}>Comics</Text>
